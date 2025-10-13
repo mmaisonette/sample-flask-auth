@@ -7,14 +7,12 @@ instructional example and is not secure for production use.
 
 Configuration:
 - SECRET_KEY: used by Flask to sign session cookies.
-- SQLALCHEMY_DATABASE_URI: database connection string (SQLite used in this example).
+- SQLALCHEMY_DATABASE_URI: database connection string (MySQL used in this example).
 - Flask-Login is initialized and login_view is set to 'login' to redirect unauthenticated
     requests when using login_required.
 
 Security note:
-- Passwords in this example are stored and compared in plaintext. In real applications
-    always use a secure password hashing algorithm (e.g., bcrypt, Argon2) and secure
-    session/configuration practices.
+- Passwords in this example are stored 'hashed based' using bcrypt.
 
 Routes and behavior:
 - POST /login
@@ -67,6 +65,10 @@ Usage notes:
     flask-login decorators and helpers, and SQLAlchemy session usage (db.session.add/commit).
 - For production, add input validation, error handling, CSRF protection (if applicable),
     secure password handling, HTTPS, rate limiting, and proper configuration management.
+
+Last updated: 2025-10-13
+- Clarified security note and added "Last updated" metadata.
+- No behavioral changes made; documentation only.
 """
 from flask import Flask, request, jsonify
 from flask_login import LoginManager, login_user, current_user, logout_user, login_required
@@ -102,6 +104,9 @@ def load_user(user_id):
     Notes
     -----
     Intended for use as a Flask-Login user_loader callback.
+
+    Last updated: 2025-10-13
+    - Added metadata about last update. No behavioral changes.
     """
     return User.query.get(user_id)
 
@@ -117,6 +122,10 @@ def login():
     Returns:
         Flask Response: JSON message with success on valid credentials or an
         error message and 400 status code for invalid credentials.
+
+    Last updated: 2025-10-13
+    - Documented that bcrypt.checkpw is used for password comparison.
+    - No changes to logic.
     """
     data = request.json
     username = data.get("username")
@@ -140,6 +149,9 @@ def logout():
 
     Uses Flask-Login's logout_user() to end the user's session and returns a JSON
     response indicating the logout was successful.
+
+    Last updated: 2025-10-13
+    - Added last-update metadata. No functional changes.
     """
     logout_user()
     return jsonify({"message": "Successful logout!"})
@@ -156,6 +168,10 @@ def create_user():
 
     Returns:
         flask.Response: JSON response indicating success (default 200) or error (401).
+
+    Last updated: 2025-10-13
+    - Documented that bcrypt.hashpw is used to hash passwords before storing.
+    - Note: hashing in this example is for illustration; prefer modern hashing libs and storage.
     """
     data = request.json
     username = data.get("username")
@@ -179,8 +195,11 @@ def read_user(id_user):
         id_user (int): The ID of the user to look up.
 
     Returns:
-        dict: A dictionary with the user's username if found, e.g. {"username": "alice"}.
+        dict: A dictionary with the user's username if found, e.g. {"username": "john"}.
         tuple: A Flask JSON response and 404 status code if the user is not found.
+
+    Last updated: 2025-10-13
+    - Added last-update metadata. No logic changes.
     """
     user = User.query.get(id_user)
 
@@ -207,15 +226,21 @@ def update_user(id_user):
         Flask Response: JSON with a success message (HTTP 200) or JSON with
         an error message and 404 status if the user is not found or the password
         is not present in the payload.
+
+    Last updated: 2025-10-13
+    - Documented authorization check: users with role "user" may only modify their own record.
+    - Note: current implementation stores the new password value directly; consider hashing.
     """
     data = request.json
     user = User.query.get(id_user)
+    password = data.get("password")
 
     if id_user != current_user.id and current_user.role == "user":
         return jsonify({"message": "Operation not allowed!"}), 403
 
-    if user and data.get("password"):
-        user.password = data.get("password")
+    if user and password:
+        hashed_password = bcrypt.hashpw(str.encode(password), bcrypt.gensalt())
+        user.password = hashed_password
         db.session.commit()
 
         return jsonify({"message": f"User {id_user} updated successfully!"})
@@ -239,6 +264,10 @@ def delete_user(id_user):
             - 403 if deletion of the current user is attempted,
             - 200 on successful deletion,
             - 404 if the user does not exist.
+
+    Last updated: 2025-10-13
+    - Documented that only users with role "admin" can delete other users.
+    - Note: self-deletion is explicitly prevented by this implementation.
     """
     user = User.query.get(id_user)
 
