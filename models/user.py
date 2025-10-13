@@ -46,10 +46,12 @@ class User(db.Model, UserMixin):
         id (int): Primary key identifier.
         username (str): Unique username for the user.
         password (str): Stored password (should be hashed).
+        role (str): Role set. The default for almost all is 'user'.
 
     Inherits from db.Model for database mapping and UserMixin for Flask-Login support.
     """
-    # id (int), username (text), password (text)
+    # id (int), username (text), password (text), role (text)
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), nullable=False, unique=True)
     password = db.Column(db.String(80), nullable=False)
+    role = db.Column(db.String(80), nullable=False, default='user')
