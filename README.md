@@ -21,27 +21,23 @@ A simple Flask authentication API with user management using MySQL database and 
 
 >**Note:** All versions used can be seen in the requirements.txt file.
 
-## Installation
-
-1. Clone this repository:
+### Installation
 ```bash
+# Clone repository
 git clone https://github.com/mmaisonette/sample-flask-auth.git
 cd sample-flask-auth
-```
 
-2. Create and activate a virtual environment:
-```bash
+# Setup virtual environment
 python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
+source venv/bin/activate
 
-3. Install dependencies:
-```bash
+# Install dependencies
 pip3 install -r requirements.txt
-```
 
-4. Run the application:
-```bash
+# Start database (Docker)
+docker-compose up -d
+
+# Run application
 python3 app.py
 ```
 
